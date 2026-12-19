@@ -5,6 +5,7 @@
 ```bash
 node app/test/channel.test.mjs      # المصافحة والتشفير ورفض المفاتيح المزيفة
 node app/test/game-rules.test.mjs   # قواعد الألعاب
+node app/test/echo-guard.test.mjs   # حارس الصدى في المكالمات عبر الإنترنت والبلوتوث
 node app/test/game-ai.test.mjs      # مستويات اللاعب الآلي (طويل: ~13 دقيقة)
 ```
 
@@ -28,7 +29,7 @@ node app/test/game-ai.test.mjs      # مستويات اللاعب الآلي (ط
 | `test/side.js` | الألعاب والهاتف أفقي: لا تداخل في أي لعبة على أربعة مقاسات، والدردشة بجانب اللعبة |
 | `test/lock.js` | قفل التطبيق: كلمة المرور والنقش، وما يظهر خلفه، والمكالمات، والمحاولات الخاطئة، والنسيان |
 | `test/session.py` | إغلاق الجلسة على KWin معزول: KDE، وعائلة GNOME، وXFCE (مدير جلسات وهمي لكل منها)، وإشارات النظام. `dbus-run-session python3 test/session.py "$PWD"` |
-| `test/voice.js` | الميكروفون: الاختيار، والتجربة، وتجاهل صوت الحاسوب نفسه، وعزل الصوت |
+| `test/voice.js` | الميكروفون: الاختيار، والتجربة، وتجاهل صوت الحاسوب نفسه، وعزل الصوت، وتنقية الرسائل الصوتية مقيسة على تسجيل فعلي (الضجيج بين الكلمات، وبداية كل كلمة ونهايتها) |
 | `test/photo.js` | الصور على الحاسوب: عرض الفقاعة، والسحب بالفأرة، والعارض |
 | `test/edit.js` | تعديل الرسالة بين جهازين، ورفض التعديل المزوّر والطويل |
 | `test/accounts.js` | الحسابات المتعددة: الإضافة، والتبديل بالقفل، وعزل البيانات، والحذف |
@@ -37,6 +38,8 @@ node app/test/game-ai.test.mjs      # مستويات اللاعب الآلي (ط
 | `test/channel.js` | المجموعات بالدعوة (القبول والرفض والإلغاء، ورفض المجموعة المفروضة)، والقنوات: إخفاء المتابعين، والنشر للإدارة وحدها، وعدّ التفاعلات، والكتم، وإلغاء المتابعة، والمشرف |
 | `test/overlay.js` | الشبكة الافتراضية (الشاملة) |
 | `test/iroh.js` | الإنترنت بالمفتاح (الشاملة) |
+| `test/qrlink.js` | جهاز بلا كاميرا: لا زر مسح، يعرض رمزه ويمسحه المركزي، والسر الخاطئ والرمز المرفوض لا يُقبلان، ونسخ المفتاح |
+| `test/irlink.js` | جهاز مرتبط وجهة اتصال لم يلتقيا قط يتصلان مباشرة عبر الإنترنت، والربط برمز QR (والبرهان الخاطئ يُرفض)، وزر تنقية الصوت في المكالمة |
 
 ```bash
 cd desktop
@@ -58,6 +61,8 @@ node test/e2e.js "$PWD" /tmp/shots
 cd desktop
 unshare -rn sh test/overlay-net.sh node test/overlay.js "$PWD" /tmp/shots
 unshare -rn sh test/overlay-net.sh node test/iroh.js    "$PWD" /tmp/shots
+unshare -rn sh test/overlay-net.sh node test/irlink.js  "$PWD" /tmp/shots
+unshare -rn sh test/overlay-net.sh node test/qrlink.js  "$PWD" /tmp/shots
 ```
 
 **في `iroh.js`** يضبط الاختبار `SHARIK_IROH_TEST`، فيعمل iroh بلا وسيط ولا بحث عن العناوين. تجد النسخ عناوين بعضها في مجلد مؤقت. يتحقق الاختبار من:
